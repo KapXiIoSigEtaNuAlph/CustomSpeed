@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Custom Speed Media Player</title>
+  <style>
+    :root {
+      --bg-color: #121212;
+      --card-bg: #1e1e1e;
+      --accent-color: #3b82f6;
+      --text-color: #e5e7eb;
+      --subtext-color: #9ca3af;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .container {
+      background-color: var(--card-bg);
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      max-width: 650px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      text-align: center;
+    }
+
+    .file-input-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    input[type="file"] {
+      background: #2a2a2a;
+      padding: 10px;
+      border-radius: 6px;
+      color: var(--text-color);
+      border: 1px solid #404040;
+      cursor: pointer;
+    }
+
+    .media-display {
+      width: 100%;
+      background-color: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 200px;
+    }
+
+    video, audio {
+      width: 100%;
+      max-height: 400px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .speed-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .speed-value {
+      font-weight: bold;
+      color: var(--accent-color);
+      font-size: 1.25rem;
+    }
+
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      accent-color: var(--accent-color);
+      cursor: pointer;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    button {
+      background-color: #2a2a2a;
+      color: var(--text-color);
+      border: 1px solid #404040;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--accent-color);
+      border-color: var(--accent-color);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Custom Speed Media Player</h1>
+
+    <div class="file-input-wrapper">
+      <label for="mediaFile">Choose an Audio or Video File:</label>
+      <input type="file" id="mediaFile" accept="video/*,audio/*">
+    </div>
+
+    <div class="media-display">
+      <video id="mediaPlayer" controls style="display: none;"></video>
+      <div id="placeholderText" style="color: var(--subtext-color);">No file loaded</div>
+    </div>
+
+    <div class="controls">
+      <div class="speed-header">
+        <span>Playback Speed:</span>
+        <span class="speed-value" id="speedDisplay">1.00x</span>
+      </div>
+
+      <div class="slider-container">
+        <span>0.0625x</span>
+        <input type="range" id="speedSlider" min="0.0625" max="16" step="0.0625" value="1">
+        <span>16x</span>
+      </div>
+
+      <div class="preset-buttons">
+        <button onclick="setSpeed(0.0625)">0.0625x</button>
+        <button onclick="setSpeed(0.25)">0.25x</button>
+        <button onclick="setSpeed(0.5)">0.5x</button>
+        <button onclick="setSpeed(1)">1.0x (Normal)</button>
+        <button onclick="setSpeed(2)">2.0x</button>
+        <button onclick="setSpeed(4)">4.0x</button>
+        <button onclick="setSpeed(8)">8.0x</button>
+        <button onclick="setSpeed(16)">16.0x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mediaFileInput = document.getElementById('mediaFile');
+    const mediaPlayer = document.getElementById('mediaPlayer');
+    const placeholderText = document.getElementById('placeholderText');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedDisplay = document.getElementById('speedDisplay');
+
+    // Handle File Selection
+    mediaFileInput.addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const fileURL = URL.createObjectURL(file);
+        mediaPlayer.src = fileURL;
+        mediaPlayer.style.display = 'block';
+        placeholderText.style.display = 'none';
+        
+        // Re-apply current speed setting when new file is loaded
+        applySpeed(parseFloat(speedSlider.value));
+      }
+    });
+
+    // Handle Slider Input
+    speedSlider.addEventListener('input', function() {
+      const speed = parseFloat(this.value);
+      applySpeed(speed);
+    });
+
+    // Helper function to update video speed and label text
+    function applySpeed(speed) {
+      mediaPlayer.playbackRate = speed;
+      speedDisplay.textContent = speed.toFixed(4).replace(/\.?0+$/, '') + 'x';
+    }
+
+    // Helper function for quick preset buttons
+    function setSpeed(speed) {
+      speedSlider.value = speed;
+      applySpeed(speed);
+    }
+  </script>
+
+</body>
+</html>
